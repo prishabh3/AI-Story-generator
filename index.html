@@ -336,7 +336,7 @@
       showApiScreen();
       return Promise.reject(new Error('API Key नहीं है'));
     }
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key);
+    var url = 'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-latest:generateContent?key=' + encodeURIComponent(key);
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
