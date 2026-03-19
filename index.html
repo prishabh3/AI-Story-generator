@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hindi Cartoon Script Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a18; --card: #121220; --border: #252545;
+    --accent: #f7c948; --accent2: #ff6b6b; --accent3: #6bffb8;
+    --purple: #c4b5fd; --text: #e8e8ff; --muted: #7777aa; --input-bg: #1a1a30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Hind', sans-serif; min-height: 100vh; padding: 0 0 80px; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(247,201,72,.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(107,255,184,.15) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 85%, rgba(196,181,253,.12) 0%, transparent 100%);
+  }
+
+  #api-screen {
+    display: none; position: fixed; inset: 0; background: var(--bg);
+    z-index: 400; align-items: center; justify-content: center; padding: 20px;
+  }
+  #api-screen.open { display: flex; }
+  .api-box {
+    background: var(--card); border: 2px solid var(--accent);
+    border-radius: 24px; padding: 36px 28px; max-width: 500px; width: 100%; text-align: center;
+  }
+  .api-box h2 { font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800; color: var(--accent); margin: 10px 0 8px; }
+  .api-box p  { color: var(--muted); font-size: .88rem; line-height: 1.7; margin-bottom: 20px; }
+  .api-input-wrap { position: relative; margin-bottom: 14px; }
+  .api-input {
+    width: 100%; background: var(--input-bg); border: 2px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: 'Hind', sans-serif;
+    font-size: .93rem; padding: 13px 46px 13px 16px; outline: none; transition: border-color .2s;
+  }
+  .api-input:focus { border-color: var(--accent); }
+  .eye-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+  .api-save-btn {
+    width: 100%; background: linear-gradient(135deg, var(--accent), #f7a600);
+    color: #111; border: none; border-radius: 12px; padding: 14px;
+    font-family: 'Baloo 2', cursive; font-size: 1.05rem; font-weight: 800;
+    cursor: pointer; transition: transform .15s; margin-bottom: 14px;
+  }
+  .api-save-btn:hover { transform: translateY(-2px); }
+  .api-steps { background: rgba(107,255,184,.06); border: 1px solid rgba(107,255,184,.2); border-radius: 12px; padding: 14px 18px; text-align: left; margin-bottom: 14px; }
+  .api-steps p { color: var(--accent3); font-size: .82rem; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .4px; }
+  .api-steps ol { padding-left: 18px; }
+  .api-steps li { color: var(--text); font-size: .87rem; line-height: 1.8; }
+  .api-steps a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .api-steps a:hover { text-decoration: underline; }
+  .api-error { color: var(--accent2); font-size: .85rem; margin-top: 8px; display: none; }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 16px; position: relative; z-index: 1; }
+
+  .api-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(107,255,184,.07); border: 1px solid rgba(107,255,184,.2);
+    border-radius: 12px; padding: 10px 16px; margin-bottom: 24px; cursor: pointer;
+    transition: background .2s;
+  }
+  .api-bar:hover { background: rgba(107,255,184,.13); }
+  .api-bar-left { display: flex; align-items: center; gap: 10px; font-size: .87rem; }
+  .api-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  .api-dot.red { background: var(--accent2); animation: none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .api-bar-right { font-size: .78rem; color: var(--accent3); font-weight: 600; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .emoji-big { font-size: 3rem; display: block; animation: float 3s ease-in-out infinite; margin-bottom: 8px; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  h1 { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  header p { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+
+  .steps { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 28px; }
+  .step { display: flex; align-items: center; gap: 8px; font-family: 'Baloo 2', cursive; font-size: .88rem; font-weight: 600; color: var(--muted); transition: color .3s; }
+  .step.active { color: var(--accent); }
+  .step.done   { color: var(--accent3); }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; transition: all .3s; }
+  .step.active .step-num { border-color: var(--accent); color: var(--accent); }
+  .step.done   .step-num { border-color: var(--accent3); background: var(--accent3); color: #111; }
+  .step-line { width: 40px; height: 2px; background: var(--border); margin: 0 8px; transition: background .3s; }
+  .step-line.done { background: var(--accent3); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .screen-title { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 20px; text-align: center; }
+  .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+  .cat-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 16px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .cat-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 28px rgba(247,201,72,.18); }
+  .cat-emoji { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+  .cat-name  { font-family: 'Baloo 2', cursive; font-size: .95rem; font-weight: 700; color: var(--text); }
+  .cat-count { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 7px 16px; font-family: 'Hind', sans-serif; font-size: .85rem; cursor: pointer; margin-bottom: 20px; transition: all .2s; display: inline-flex; align-items: center; gap: 6px; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cat-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .cat-header-emoji { font-size: 2rem; }
+  .cat-header-name { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+  .cat-header-sub  { font-size: .82rem; color: var(--muted); }
+  .ideas-loader { text-align: center; padding: 40px 0; color: var(--muted); font-size: .95rem; }
+  .ideas-loader p { margin-top: 12px; }
+  .ideas-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .idea-chip { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 9px 18px; font-size: .88rem; color: var(--text); cursor: pointer; transition: all .2s; line-height: 1.4; }
+  .idea-chip:hover { border-color: var(--accent); background: rgba(247,201,72,.08); color: var(--accent); transform: scale(1.02); }
+  .idea-chip.selected { border-color: var(--accent3); background: rgba(107,255,184,.1); color: var(--accent3); }
+  .selected-idea-box { background: rgba(107,255,184,.06); border: 1px solid rgba(107,255,184,.3); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; display: none; }
+  .selected-idea-box .label { font-size: .75rem; color: var(--accent3); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .selected-idea-box .idea-text { font-size: .95rem; color: var(--text); line-height: 1.5; }
+  .btn-generate { width: 100%; background: linear-gradient(135deg, var(--accent), #f7a600); color: #111; border: none; border-radius: 16px; padding: 17px; font-family: 'Baloo 2', cursive; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: transform .15s, box-shadow .15s; box-shadow: 0 4px 24px rgba(247,201,72,.25); display: none; }
+  .btn-generate:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(247,201,72,.4); }
+  .btn-generate:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-generate.visible { display: block; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #16162e; border: 2px solid var(--accent); border-radius: 24px; padding: 32px 28px; max-width: 440px; width: 100%; text-align: center; }
+  .modal-box h2 { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: var(--accent); margin: 10px 0 6px; }
+  .modal-box p  { color: var(--muted); font-size: .87rem; margin-bottom: 22px; }
+  .dur-btn { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; color: var(--text); font-family: 'Hind', sans-serif; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s; text-align: left; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .dur-btn:hover { border-color: var(--accent); background: rgba(247,201,72,.08); color: var(--accent); transform: translateX(4px); }
+  .dur-btn span { font-size: .78rem; color: var(--muted); font-weight: 400; }
+  .dur-btn:hover span { color: var(--accent); }
+  .modal-cancel { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 8px 20px; font-family: 'Hind', sans-serif; cursor: pointer; font-size: .85rem; margin-top: 4px; transition: all .2s; }
+  .modal-cancel:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .output-card { background: var(--card); border: 1px solid rgba(107,255,184,.4); border-radius: 22px; padding: 28px; }
+  .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .output-title { font-family: 'Baloo 2', cursive; font-size: 1.15rem; font-weight: 800; color: var(--accent3); }
+  .output-actions { display: flex; gap: 8px; }
+  .btn-outline { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 7px 14px; font-family: 'Hind', sans-serif; font-weight: 600; cursor: pointer; font-size: .83rem; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent3); color: var(--accent3); }
+  .btn-copy { background: none; border: 1px solid var(--accent3); color: var(--accent3); border-radius: 10px; padding: 7px 16px; font-family: 'Hind', sans-serif; font-weight: 600; cursor: pointer; font-size: .83rem; transition: background .2s; }
+  .btn-copy:hover { background: rgba(107,255,184,.1); }
+  #script-output { white-space: pre-wrap; font-size: .91rem; line-height: 2; color: var(--text); }
+  .s-scene    { color: var(--accent); font-weight: 800; font-family: 'Baloo 2', cursive; }
+  .s-dir      { color: var(--accent3); font-style: italic; }
+  .s-narrator { color: var(--purple); font-weight: 700; }
+
+  .loader { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .93rem; padding: 16px 0; }
+  .dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin: 0 2px; animation: bounce 1.2s infinite; }
+  .dots span:nth-child(2){ animation-delay: .2s; }
+  .dots span:nth-child(3){ animation-delay: .4s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(.55)} 40%{transform:scale(1)} }
+  .error-msg { color: var(--accent2); background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.3); border-radius: 12px; padding: 14px 18px; font-size: .9rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div id="api-screen">
+  <div class="api-box">
+    <div style="font-size:2.2rem">🔑</div>
+    <h2>Google Gemini API Key डालो</h2>
+    <p>यह tool free Google Gemini AI use करता है।<br>
+       API key सिर्फ आपके browser में save होती है — कहीं नहीं जाती।</p>
+
+    <div class="api-steps">
+      <p>🚀 Free API Key कैसे लें — 2 मिनट में:</p>
+      <ol>
+        <li><a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> पर जाओ</li>
+        <li>Google account से login करो</li>
+        <li><strong>"Create API Key"</strong> पर click करो</li>
+        <li>Key copy करो और नीचे paste करो</li>
+      </ol>
+    </div>
+
+    <div class="api-input-wrap">
+      <input class="api-input" id="api-key-input" type="password" placeholder="AIzaSy..." autocomplete="off"/>
+      <button class="eye-btn" id="eye-btn" type="button">👁️</button>
+    </div>
+    <div class="api-error" id="api-error">⚠️ Key गलत लगती है — "AIzaSy" से शुरू होनी चाहिए</div>
+    <button class="api-save-btn" id="api-save-btn" type="button">✅ Save करो और शुरू करो</button>
+    <div style="font-size:.78rem; color:var(--muted)">
+      Google Gemini API बिल्कुल <strong style="color:var(--accent3)">FREE</strong> है 🎉<br>
+      कोई credit card नहीं चाहिए।
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="dur-modal">
+  <div class="modal-box">
+    <div style="font-size:2rem">⏱️</div>
+    <h2>Video कितनी लंबी चाहिए?</h2>
+    <p>Duration के हिसाब से script लिखी जाएगी</p>
+    <button class="dur-btn" data-duration="15-20 मिनट" type="button">🎬 15–20 मिनट <span>अच्छी detailed कहानी</span></button>
+    <button class="dur-btn" data-duration="20-25 मिनट" type="button">🎭 20–25 मिनट <span>सबसे popular ⭐</span></button>
+    <button class="dur-btn" data-duration="25-30 मिनट" type="button">🏆 25–30 मिनट <span>पूरी बड़ी कहानी</span></button>
+    <button class="modal-cancel" id="dur-cancel-btn" type="button">रद्द करो</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="api-bar" id="api-bar">
+    <div class="api-bar-left">
+      <div class="api-dot red" id="api-dot"></div>
+      <span id="api-status-text">API Key नहीं है — यहाँ click करो</span>
+    </div>
+    <span class="api-bar-right">🔧 बदलो</span>
+  </div>
+
+  <header>
+    <span class="emoji-big">🎬</span>
+    <h1>Hindi Cartoon Script Generator</h1>
+    <p>Category चुनो → Idea चुनो → Script तैयार 🇮🇳 &nbsp;|&nbsp; Powered by Google Gemini (Free)</p>
+  </header>
+
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-num">1</div> Category</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2"><div class="step-num">2</div> Idea</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3"><div class="step-num">3</div> Script</div>
+  </div>
+
+  <div class="screen active" id="screen1">
+    <div class="screen-title">📂 कौन सी category की कहानी चाहिए?</div>
+    <div class="categories-grid" id="cat-grid"></div>
+  </div>
+
+  <div class="screen" id="screen2">
+    <button class="back-btn" data-go="1" type="button">← वापस जाओ</button>
+    <div class="cat-header">
+      <span class="cat-header-emoji" id="cat-emoji-hdr"></span>
+      <div>
+        <div class="cat-header-name" id="cat-name-hdr"></div>
+        <div class="cat-header-sub"  id="cat-sub-hdr">Ideas load हो रहे हैं…</div>
+      </div>
+    </div>
+    <div id="ideas-container">
+      <div class="ideas-loader">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <p>100 ideas तैयार हो रहे हैं… थोड़ा रुको 🙏</p>
+      </div>
+    </div>
+    <div class="selected-idea-box" id="selected-box">
+      <div class="label">✅ चुना हुआ idea</div>
+      <div class="idea-text" id="selected-text"></div>
+    </div>
+    <button class="btn-generate" id="gen-btn" type="button">🎬 इस Idea से Script बनाओ</button>
+  </div>
+
+  <div class="screen" id="screen3">
+    <button class="back-btn" data-go="2" type="button">← नया Idea चुनो</button>
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-title">📜 तैयार Script</div>
+        <div class="output-actions">
+          <button class="btn-outline" data-go="1" type="button">🔄 नई Category</button>
+          <button class="btn-copy" id="copy-btn" type="button">📋 Copy करो</button>
+        </div>
+      </div>
+      <div id="script-output"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var selIdea     = '';
+  var selCat      = '';
+  var selDuration = '20-25 मिनट';
+
+  var CATS = [
+    { name: 'सास-बहू की कहानी',  emoji: '👩‍👧' },
+    { name: 'भाई-बहन की कहानी',  emoji: '👫' },
+    { name: 'लालच और सजा',       emoji: '💰' },
+    { name: 'भगवान का चमत्कार',  emoji: '🙏' },
+    { name: 'बेटी की कहानी',     emoji: '👧' },
+    { name: 'गरीब की जीत',       emoji: '🌾' },
+    { name: 'पारिवारिक नाटक',    emoji: '🏠' },
+    { name: 'प्रेम और त्याग',    emoji: '❤️' }
+  ];
+
+  var apiScreen      = document.getElementById('api-screen');
+  var apiInput       = document.getElementById('api-key-input');
+  var apiError       = document.getElementById('api-error');
+  var apiDot         = document.getElementById('api-dot');
+  var apiStatusText  = document.getElementById('api-status-text');
+  var durModal       = document.getElementById('dur-modal');
+  var genBtn         = document.getElementById('gen-btn');
+  var ideasContainer = document.getElementById('ideas-container');
+  var selectedBox    = document.getElementById('selected-box');
+  var selectedText   = document.getElementById('selected-text');
+  var scriptOutput   = document.getElementById('script-output');
+
+  function getKey()  { return localStorage.getItem('gemini_api_key') || ''; }
+
+  function saveKey() {
+    var k = apiInput.value.trim();
+    if (!k.startsWith('AIza')) {
+      apiError.style.display = 'block';
+      return;
+    }
+    apiError.style.display = 'none';
+    localStorage.setItem('gemini_api_key', k);
+    hideApiScreen();
+    updateStatusBar();
+  }
+
+  function showApiScreen() {
+    apiInput.value = getKey();
+    apiScreen.classList.add('open');
+  }
+
+  function hideApiScreen() {
+    apiScreen.classList.remove('open');
+  }
+
+  function toggleEye() {
+    apiInput.type = apiInput.type === 'password' ? 'text' : 'password';
+  }
+
+  function updateStatusBar() {
+    var k = getKey();
+    if (k) {
+      apiDot.className = 'api-dot';
+      apiStatusText.textContent = 'API Key सेट है ✓  (Gemini Free)';
+    } else {
+      apiDot.className = 'api-dot red';
+      apiStatusText.textContent = 'API Key नहीं है — यहाँ click करो';
+    }
+  }
+
+  function gemini(prompt) {
+    var key = getKey();
+    if (!key) {
+      showApiScreen();
+      return Promise.reject(new Error('API Key नहीं है'));
+    }
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + encodeURIComponent(key);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, maxOutputTokens: 8192 }
+      })
+    })
+    .then(function (r) {
+      if (!r.ok) {
+        return r.json().then(function (e) {
+          var msg = (e && e.error && e.error.message) || ('HTTP ' + r.status);
+          throw new Error(msg);
+        }).catch(function () {
+          throw new Error('Network/HTTP error: ' + r.status);
+        });
+      }
+      return r.json();
+    })
+    .then(function (d) {
+      if (!d.candidates || !d.candidates[0] || !d.candidates[0].content || !d.candidates[0].content.parts || !d.candidates[0].content.parts[0]) {
+        throw new Error('Empty response from Gemini');
+      }
+      return d.candidates[0].content.parts[0].text || '';
+    });
+  }
+
+  function init() {
+    var grid = document.getElementById('cat-grid');
+    CATS.forEach(function (cat) {
+      var card = document.createElement('div');
+      card.className = 'cat-card';
+      card.innerHTML =
+        '<span class="cat-emoji">' + cat.emoji + '</span>' +
+        '<div class="cat-name">'  + cat.name  + '</div>' +
+        '<div class="cat-count">100 ideas</div>';
+      card.addEventListener('click', function () { openCat(cat); });
+      grid.appendChild(card);
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', function () {
+      var txt = scriptOutput.innerText || '';
+      if (!txt.trim()) return;
+      navigator.clipboard.writeText(txt).then(showCopied).catch(function () {
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showCopied();
+      });
+    });
+
+    document.getElementById('api-bar').addEventListener('click', showApiScreen);
+    document.getElementById('eye-btn').addEventListener('click', toggleEye);
+    document.getElementById('api-save-btn').addEventListener('click', saveKey);
+    document.getElementById('dur-cancel-btn').addEventListener('click', closeDurModal);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.back-btn[data-go]'), function (btn) {
+      btn.addEventListener('click', function () { goTo(parseInt(btn.getAttribute('data-go'), 10)); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-outline[data-go]'), function (btn) {
+      btn.addEventListener('click', function () { goTo(parseInt(btn.getAttribute('data-go'), 10)); });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.dur-btn[data-duration]'), function (btn) {
+      btn.addEventListener('click', function () {
+        pickDuration(btn.getAttribute('data-duration'));
+      });
+    });
+
+    updateStatusBar();
+    if (!getKey()) showApiScreen();
+  }
+
+  function showCopied() {
+    var b = document.getElementById('copy-btn');
+    var old = b.textContent;
+    b.textContent = '✅ Copy हो गया!';
+    setTimeout(function () { b.textContent = old; }, 2500);
+  }
+
+  function openCat(cat) {
+    selCat  = cat.name;
+    selIdea = '';
+    document.getElementById('cat-emoji-hdr').textContent = cat.emoji;
+    document.getElementById('cat-name-hdr').textContent  = cat.name;
+    document.getElementById('cat-sub-hdr').textContent   = 'Ideas load हो रहे हैं…';
+    ideasContainer.innerHTML =
+      '<div class="ideas-loader"><div class="dots"><span></span><span></span><span></span></div>' +
+      '<p>100 ideas तैयार हो रहे हैं… 🙏</p></div>';
+    selectedBox.style.display = 'none';
+    genBtn.classList.remove('visible');
+    goTo(2);
+
+    var prompt =
+      'तुम एक Hindi animated cartoon story idea generator हो।\n' +
+      'Category: ' + cat.name + '\n\n' +
+      'इस category के लिए बिल्कुल 100 अलग-अलग कहानी के ideas दो।\n' +
+      'हर idea 1-2 sentences में हो — simple और clear Hindi में।\n' +
+      'Ideas emotional, नैतिक और गांव/परिवार पर आधारित हों।\n\n' +
+      'सिर्फ JSON array output करो — 100 strings। कोई extra text नहीं।\n' +
+      'Format: ["idea 1", "idea 2", ...]';
+
+    gemini(prompt)
+      .then(function (raw) {
+        var clean = (raw || '').replace(/```json|```/g, '').trim();
+        var ideas;
+        try { ideas = JSON.parse(clean); }
+        catch (e) {
+          ideas = clean.split('\n')
+            .map(function (l) { return l.replace(/^[\-\d\.\s"]+|[",\s]+$/g, '').trim(); })
+            .filter(Boolean);
+        }
+        if (!Array.isArray(ideas)) ideas = [];
+        renderIdeas(ideas);
+        document.getElementById('cat-sub-hdr').textContent =
+          (ideas.length ? ideas.length : '0') + ' ideas — कोई एक चुनो';
+      })
+      .catch(function (e) {
+        ideasContainer.innerHTML =
+          '<div class="error-msg">⚠️ Ideas load नहीं हुए।<br>' +
+          (e && e.message ? e.message : e) +
+          '<br><br>API key check करें।</div>';
+      });
+  }
+
+  function renderIdeas(ideas) {
+    if (!ideas.length) {
+      ideasContainer.innerHTML =
+        '<div class="error-msg">⚠️ कोई idea नहीं मिला।<br>दोबारा कोशिश करें या category बदलें।</div>';
+      return;
+    }
+    var grid = document.createElement('div');
+    grid.className = 'ideas-grid';
+    ideas.forEach(function (idea) {
+      var chip = document.createElement('div');
+      chip.className = 'idea-chip';
+      chip.textContent = idea;
+      chip.addEventListener('click', function () {
+        document.querySelectorAll('.idea-chip').forEach(function (c) { c.classList.remove('selected'); });
+        chip.classList.add('selected');
+        selIdea = idea;
+        selectedText.textContent = idea;
+        selectedBox.style.display = 'block';
+        genBtn.classList.add('visible');
+        setTimeout(function () { genBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+      });
+      grid.appendChild(chip);
+    });
+    ideasContainer.innerHTML = '';
+    ideasContainer.appendChild(grid);
+  }
+
+  function openDurModal() {
+    if (!selIdea) return;
+    if (!getKey()) { showApiScreen(); return; }
+    durModal.classList.add('open');
+  }
+
+  function closeDurModal() {
+    durModal.classList.remove('open');
+  }
+
+  function pickDuration(dur) {
+    selDuration = dur;
+    closeDurModal();
+    generateScript();
+  }
+
+  function generateScript() {
+    genBtn.disabled = true;
+    genBtn.textContent = '⏳ Script लिखी जा रही है…';
+    goTo(3);
+    scriptOutput.innerHTML =
+      '<div class="loader"><div class="dots"><span></span><span></span><span></span></div> ' +
+      selDuration + ' की script तैयार हो रही है… 🙏</div>';
+
+    var scenesHint = '18-22';
+    if (selDuration === '20-25 मिनट') scenesHint = '22-28';
+    if (selDuration === '25-30 मिनट') scenesHint = '28-35';
+
+    var prompt =
+      'तुम एक professional Hindi animated cartoon scriptwriter हो।\n\n' +
+      'Category: ' + selCat + '\n' +
+      'Idea: ' + selIdea + '\n' +
+      'Video Duration: ' + selDuration + '\n\n' +
+      'इस idea से एक complete Hindi cartoon script बनाओ जो ' + selDuration + ' की video के लिए हो।\n\n' +
+      'खुद यह सब करो:\n' +
+      '✅ एक अच्छा title सोचो\n' +
+      '✅ 4-6 किरदार बनाओ — गांव के नाम (रामकली, सुखिया, धनिया, मोहन, हरिया, चम्पा, बिरजू)\n' +
+      '✅ किरदारों का स्वभाव तय करो\n' +
+      '✅ कहानी को ' + scenesHint + ' scenes में बांटो\n' +
+      '✅ हर scene में भरपूर dialogue लिखो — कम से कम 5-6 lines\n' +
+      '✅ बीच में एक भावुक, रुला देने वाला scene जरूर हो\n' +
+      '✅ अंत में न्याय, चमत्कार या सच्चाई की जीत हो\n' +
+      '✅ NARRATOR से नैतिक सीख दो\n\n' +
+      'FORMAT:\n\n' +
+      'EPISODE TITLE: (title)\n\n' +
+      'SCENE 1 – (जगह) – (समय)\n' +
+      '(माहौल describe करो)\n\n' +
+      'किरदार का नाम:\n(dialogue)\n\n' +
+      'किरदार का नाम: (रोते हुए / गुस्से से)\n(dialogue)\n\n' +
+      'NARRATOR:\n(सीख या कहानी आगे बढ़ाना)\n\n' +
+      '---\n' +
+      'भाषा: सरल बोलचाल हिंदी — "अरे भैया", "हे भगवान", "राम राम", "बाप रे"\n' +
+      'Script ' + selDuration + ' के लिए पूरी लिखो — बीच में बिल्कुल मत रोको।';
+
+    gemini(prompt)
+      .then(function (text) {
+        scriptOutput.innerHTML = formatScript(text || '');
+      })
+      .catch(function (e) {
+        scriptOutput.innerHTML =
+          '<div class="error-msg">⚠️ Script नहीं बनी।<br>' +
+          (e && e.message ? e.message : e) +
+          '<br><br>💡 API key check करें — ऊपर status bar पर click करें।</div>';
+      })
+      .finally(function () {
+        genBtn.disabled = false;
+        genBtn.textContent = '🎬 इस Idea से Script बनाओ';
+      });
+  }
+
+  function formatScript(raw) {
+    return raw
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/(EPISODE TITLE:[^\n]*)/g, '<span class="s-scene">$1</span>')
+      .replace(/(SCENE\s*\d+[^\n]*)/g, '\n<span class="s-scene">$1</span>')
+      .replace(/^(NARRATOR:)/gm, '<span class="s-narrator">NARRATOR:</span>')
+      .replace(/\(([^)]+)\)/g, '<span class="s-dir">($1)</span>');
+  }
+
+  function goTo(n) {
+    var screens = document.querySelectorAll('.screen');
+    screens.forEach(function (s, i) {
+      s.classList.toggle('active', i === n - 1);
+    });
+    for (var i = 1; i <= 3; i++) {
+      var s = document.getElementById('step' + i);
+      s.classList.remove('active', 'done');
+      if (i < n) s.classList.add('done');
+      else if (i === n) s.classList.add('active');
+    }
+    for (var j = 1; j <= 2; j++) {
+      document.getElementById('line' + j).classList.toggle('done', j < n);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', function (evt) {
+    if (evt.target === durModal) {
+      closeDurModal();
+    }
+  });
+
+  genBtn.addEventListener('click', openDurModal);
+
+  init();
+})();
+</script>
+</body>
+</html>
