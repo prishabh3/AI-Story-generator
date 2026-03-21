@@ -130,6 +130,19 @@
   .modal-cancel:hover { border-color: var(--accent2); color: var(--accent2); }
 
   .output-card { background: var(--card); border: 1px solid rgba(107,255,184,.4); border-radius: 22px; padding: 28px; }
+  .personal-note {
+    margin-top: 12px;
+    text-align: center;
+    color: var(--purple);
+    font-size: .9rem;
+    font-weight: 600;
+  }
+  .made-by {
+    text-align: center;
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: .82rem;
+  }
   .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
   .output-title { font-family: 'Baloo 2', cursive; font-size: 1.15rem; font-weight: 800; color: var(--accent3); }
   .output-actions { display: flex; gap: 8px; }
@@ -155,29 +168,30 @@
 <div id="api-screen">
   <div class="api-box">
     <div style="font-size:2.2rem">🔑</div>
-    <h2>Google Gemini API Key डालो</h2>
-    <p>यह tool free Google Gemini AI use करता है।<br>
-       API key सिर्फ आपके browser में save होती है — कहीं नहीं जाती।</p>
+    <h2>Claude backend सेट करो</h2>
+    <p>यह tool अब आपके local backend से जुड़ता है जो Claude model call करता है।<br>
+       API key सिर्फ backend की <code>.env</code> file में रहेगी — browser में नहीं।</p>
 
     <div class="api-steps">
-      <p>🚀 Free API Key कैसे लें — 2 मिनट में:</p>
+      <p>🚀 Claude API Key कैसे लें:</p>
       <ol>
-        <li><a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> पर जाओ</li>
-        <li>Google account से login करो</li>
-        <li><strong>"Create API Key"</strong> पर click करो</li>
+        <li><a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com/settings/keys</a> पर जाओ</li>
+        <li>Account से login करो</li>
+        <li><strong>"Create Key"</strong> पर click करो</li>
         <li>Key copy करो और नीचे paste करो</li>
       </ol>
     </div>
 
     <div class="api-input-wrap">
-      <input class="api-input" id="api-key-input" type="password" placeholder="AIzaSy..." autocomplete="off"/>
+      <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-..." autocomplete="off"/>
       <button class="eye-btn" id="eye-btn" type="button">👁️</button>
     </div>
-    <div class="api-error" id="api-error">⚠️ Key गलत लगती है — "AIzaSy" से शुरू होनी चाहिए</div>
-    <button class="api-save-btn" id="api-save-btn" type="button">✅ Save करो और शुरू करो</button>
+    <div class="api-error" id="api-error">⚠️ Backend से connection नहीं हो पाया</div>
+    <button class="api-save-btn" id="api-save-btn" type="button">✅ Backend status दुबारा check करो</button>
     <div style="font-size:.78rem; color:var(--muted)">
-      Google Gemini API बिल्कुल <strong style="color:var(--accent3)">FREE</strong> है 🎉<br>
-      कोई credit card नहीं चाहिए।
+      1️⃣ Anthropic पर account बनाओ और API key लो।<br>
+      2️⃣ इस folder में <code>.env</code> file बनाकर उसमें <code>ANTHROPIC_API_KEY=your_key_here</code> लिखो।<br>
+      3️⃣ Terminal में <code>npm install</code> और फिर <code>npm start</code> चलाओ।
     </div>
   </div>
 </div>
@@ -199,15 +213,16 @@
   <div class="api-bar" id="api-bar">
     <div class="api-bar-left">
       <div class="api-dot red" id="api-dot"></div>
-      <span id="api-status-text">API Key नहीं है — यहाँ click करो</span>
+      <span id="api-status-text">Backend status देखने के लिए यहाँ click करो</span>
     </div>
     <span class="api-bar-right">🔧 बदलो</span>
   </div>
 
   <header>
     <span class="emoji-big">🎬</span>
-    <h1>Hindi Cartoon Script Generator</h1>
-    <p>Category चुनो → Idea चुनो → Script तैयार 🇮🇳 &nbsp;|&nbsp; Powered by Google Gemini (Free)</p>
+    <h1>Niraj's Hindi Cartoon Script Generator</h1>
+    <p>Category चुनो → Idea चुनो → Script तैयार 🇮🇳</p>
+    <div class="personal-note">Specially made for Niraj ❤️</div>
   </header>
 
   <div class="steps">
@@ -261,6 +276,8 @@
 
 </div>
 
+<div class="made-by">Made with love by Rishabh for Niraj</div>
+
 <script>
 (function () {
   'use strict';
@@ -268,6 +285,8 @@
   var selIdea     = '';
   var selCat      = '';
   var selDuration = '20-25 मिनट';
+  var generatedScriptSignatures = new Set();
+  var demoModeEnabled = false;
 
   var CATS = [
     { name: 'सास-बहू की कहानी',  emoji: '👩‍👧' },
@@ -292,22 +311,68 @@
   var selectedText   = document.getElementById('selected-text');
   var scriptOutput   = document.getElementById('script-output');
 
-  function getKey()  { return localStorage.getItem('gemini_api_key') || ''; }
+  // Backend now uses server-side HF token; front-end just checks connectivity.
+
+  function checkBackend() {
+    apiError.style.display = 'none';
+    apiStatusText.textContent = 'Backend से connection check हो रहा है…';
+    fetch('/api/health')
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+      .then(function (d) {
+        if (d && d.hasToken) {
+          apiDot.className = 'api-dot';
+          apiStatusText.textContent = 'Backend connected ✓ (Claude ready)';
+          return;
+        }
+        apiDot.className = 'api-dot red';
+        apiStatusText.textContent = 'Claude key missing — नीचे key paste करो';
+      })
+      .catch(function (e) {
+        apiDot.className = 'api-dot red';
+        apiStatusText.textContent = 'Backend नहीं चल रहा — npm start चलाओ';
+        apiError.textContent = '⚠️ Backend error: ' + (e && e.message ? e.message : e);
+        apiError.style.display = 'block';
+      });
+  }
 
   function saveKey() {
-    var k = apiInput.value.trim();
-    if (!k.startsWith('AIza')) {
+    var key = (apiInput.value || '').trim();
+    apiError.style.display = 'none';
+    if (!key) {
+      apiError.textContent = '⚠️ API key paste करो';
       apiError.style.display = 'block';
       return;
     }
-    apiError.style.display = 'none';
-    localStorage.setItem('gemini_api_key', k);
-    hideApiScreen();
-    updateStatusBar();
+    if (key.indexOf('sk-ant-') !== 0) {
+      apiError.textContent = '⚠️ Key format गलत है. It should start with sk-ant-';
+      apiError.style.display = 'block';
+      return;
+    }
+    fetch('/api/set-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: key })
+    })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().then(function (e) {
+            throw new Error((e && e.error) || ('HTTP ' + r.status));
+          });
+        }
+        return r.json();
+      })
+      .then(function () {
+        hideApiScreen();
+        checkBackend();
+      })
+      .catch(function (e) {
+        apiError.textContent = '⚠️ Key save नहीं हुई: ' + (e && e.message ? e.message : e);
+        apiError.style.display = 'block';
+      });
   }
 
   function showApiScreen() {
-    apiInput.value = getKey();
+    apiInput.value = '';
     apiScreen.classList.add('open');
   }
 
@@ -320,48 +385,114 @@
   }
 
   function updateStatusBar() {
-    var k = getKey();
-    if (k) {
-      apiDot.className = 'api-dot';
-      apiStatusText.textContent = 'API Key सेट है ✓  (Gemini Free)';
-    } else {
-      apiDot.className = 'api-dot red';
-      apiStatusText.textContent = 'API Key नहीं है — यहाँ click करो';
-    }
+    // Initial status; real status comes from checkBackend
+    apiDot.className = 'api-dot red';
+    apiStatusText.textContent = 'Backend status देखने के लिए यहाँ click करो';
   }
 
-  function gemini(prompt) {
-    var key = getKey();
-    if (!key) {
-      showApiScreen();
-      return Promise.reject(new Error('API Key नहीं है'));
-    }
-    var url = 'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-latest:generateContent?key=' + encodeURIComponent(key);
-    return fetch(url, {
+  function askClaude(prompt) {
+    // Frontend calls local backend, backend calls Claude API.
+    return fetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.9, maxOutputTokens: 8192 }
+      body: JSON.stringify({ prompt: prompt })
+    })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().then(function (e) {
+            var msg = (e && e.error) || ('HTTP ' + r.status);
+            throw new Error(msg);
+          }).catch(function () {
+            throw new Error('Network/HTTP error: ' + r.status);
+          });
+        }
+        return r.json();
       })
-    })
-    .then(function (r) {
-      if (!r.ok) {
-        return r.json().then(function (e) {
-          var msg = (e && e.error && e.error.message) || ('HTTP ' + r.status);
-          throw new Error(msg);
-        }).catch(function () {
-          throw new Error('Network/HTTP error: ' + r.status);
-        });
-      }
-      return r.json();
-    })
-    .then(function (d) {
-      if (!d.candidates || !d.candidates[0] || !d.candidates[0].content || !d.candidates[0].content.parts || !d.candidates[0].content.parts[0]) {
-        throw new Error('Empty response from Gemini');
-      }
-      return d.candidates[0].content.parts[0].text || '';
-    });
+      .then(function (d) {
+        if (!d || !d.text) throw new Error('Empty response from backend');
+        return d.text;
+      })
+      .catch(function () {
+        // Fallback demo mode for no-API/no-backend usage.
+        if (!demoModeEnabled) {
+          enableDemoMode();
+        }
+        return getDemoResponse(prompt);
+      });
+  }
+
+  function enableDemoMode() {
+    demoModeEnabled = true;
+    apiDot.className = 'api-dot';
+    apiStatusText.textContent = 'Demo mode active ✓ (without API)';
+  }
+
+  function getDemoResponse(prompt) {
+    var p = String(prompt || '');
+    if (p.indexOf('बिल्कुल 100 अलग-अलग कहानी के ideas') !== -1) {
+      return Promise.resolve(JSON.stringify(buildDemoIdeas(selCat)));
+    }
+    if (p.indexOf('professional Hindi animated cartoon scriptwriter') !== -1) {
+      return Promise.resolve(buildDemoScript(selCat, selIdea, selDuration));
+    }
+    if (p.indexOf('unique कहानी idea generator') !== -1) {
+      return Promise.resolve(buildSingleFreshDemoIdea(selCat, p));
+    }
+    return Promise.resolve('Demo response');
+  }
+
+  function buildDemoIdeas(category) {
+    var base = [
+      'गांव की गरीब बहन अपने भाई की पढ़ाई के लिए सब कुछ दांव पर लगा देती है।',
+      'एक लालची सेठ की चाल उसी पर भारी पड़ती है जब सच सबके सामने आता है।',
+      'सास और बहू मिलकर परिवार को टूटने से बचाती हैं।',
+      'एक अनाथ बच्ची पूरे गांव की किस्मत बदल देती है।',
+      'झूठे आरोपों के बाद एक मां अपनी बेटी की इज्जत के लिए लड़ती है।',
+      'मजदूर पिता का बेटा मेहनत से अफसर बनकर गांव लौटता है।',
+      'भाई-बहन की जोड़ी परिवार की खोई हुई जमीन वापस लाती है।',
+      'मंदिर की घंटी से जुड़ा रहस्य गरीब परिवार की जिंदगी बदल देता है。',
+      'त्याग करने वाली पत्नी की सच्चाई देर से सही, सबको समझ आती है।',
+      'एक छोटी सी दया पूरे गांव में इंसानियत जगा देती है।'
+    ];
+    var ideas = [];
+    for (var i = 0; i < 100; i++) {
+      ideas.push((category || 'पारिवारिक कहानी') + ': ' + base[i % base.length] + ' (भाग ' + (i + 1) + ')');
+    }
+    return ideas;
+  }
+
+  function buildSingleFreshDemoIdea(category, prompt) {
+    var seed = Date.now() % 100000;
+    var line = (prompt || '').split('Base idea:')[1] || '';
+    line = line.trim().slice(0, 40);
+    return (category || 'कहानी') + ' में नया मोड़: ' + line + ' से शुरू होकर परिवार, त्याग और न्याय का भावुक अंत होता है। [' + seed + ']';
+  }
+
+  function buildDemoScript(category, idea, duration) {
+    var cat = category || 'पारिवारिक नाटक';
+    var ide = idea || 'एक भावुक पारिवारिक कहानी';
+    var dur = duration || '20-25 मिनट';
+    return (
+      'EPISODE TITLE: निराज की उम्मीद\n\n' +
+      'SCENE 1 – गांव का चौपाल – सुबह\n' +
+      '(हल्की धूप, लोग इकट्ठा हैं)\n\n' +
+      'NARRATOR:\nआज की कहानी ' + cat + ' पर आधारित है।\n\n' +
+      'मोहन:\nअरे भैया, ' + ide + ' सच में दिल छू लेने वाली बात है।\n\n' +
+      'रामकली:\nहे भगवान, अगर हम साथ रहें तो मुश्किल भी आसान हो जाती है।\n\n' +
+      '---\n\n' +
+      'SCENE 2 – घर का आंगन – दोपहर\n' +
+      '(तनाव भरा माहौल, गलतफहमी बढ़ती है)\n\n' +
+      'सुखिया:\nसब मुझे ही क्यों दोष दे रहे हैं?\n\n' +
+      'चम्पा: (रोते हुए)\nमैंने सच नहीं छुपाया, बस समय का इंतजार किया।\n\n' +
+      'NARRATOR:\nकभी-कभी सच देर से आता है, पर आता जरूर है।\n\n' +
+      '---\n\n' +
+      'SCENE 3 – मंदिर के बाहर – शाम\n' +
+      '(बारिश रुकती है, माहौल शांत होता है)\n\n' +
+      'हरिया:\nराम राम, आज से कोई झूठ नहीं बोलेगा।\n\n' +
+      'धनिया:\nहम सब एक परिवार हैं, यही हमारी ताकत है।\n\n' +
+      'NARRATOR:\nसीख: त्याग, सच्चाई और एकता से हर घर में खुशियां लौट सकती हैं।\n\n' +
+      '(Demo Script - ' + dur + ' style preview)'
+    );
   }
 
   function init() {
@@ -407,7 +538,6 @@
     });
 
     updateStatusBar();
-    if (!getKey()) showApiScreen();
   }
 
   function showCopied() {
@@ -439,7 +569,7 @@
       'सिर्फ JSON array output करो — 100 strings। कोई extra text नहीं।\n' +
       'Format: ["idea 1", "idea 2", ...]';
 
-    gemini(prompt)
+    askClaude(prompt)
       .then(function (raw) {
         var clean = (raw || '').replace(/```json|```/g, '').trim();
         var ideas;
@@ -477,11 +607,27 @@
       chip.addEventListener('click', function () {
         document.querySelectorAll('.idea-chip').forEach(function (c) { c.classList.remove('selected'); });
         chip.classList.add('selected');
-        selIdea = idea;
-        selectedText.textContent = idea;
         selectedBox.style.display = 'block';
+        selectedText.textContent = '⏳ नया idea बन रहा है...';
         genBtn.classList.add('visible');
-        setTimeout(function () { genBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+        genBtn.disabled = true;
+        genBtn.textContent = '⏳ Idea तैयार हो रहा है...';
+
+        generateFreshIdea(idea)
+          .then(function (freshIdea) {
+            selIdea = freshIdea;
+            selectedText.textContent = freshIdea;
+          })
+          .catch(function () {
+            // Fallback to clicked idea if fresh generation fails.
+            selIdea = idea;
+            selectedText.textContent = idea;
+          })
+          .finally(function () {
+            genBtn.disabled = false;
+            genBtn.textContent = '🎬 इस Idea से Script बनाओ';
+            setTimeout(function () { genBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+          });
       });
       grid.appendChild(chip);
     });
@@ -489,9 +635,26 @@
     ideasContainer.appendChild(grid);
   }
 
+  function generateFreshIdea(baseIdea) {
+    var prompt =
+      'तुम Hindi cartoon के लिए unique कहानी idea generator हो।\n' +
+      'Category: ' + selCat + '\n' +
+      'Base idea: ' + baseIdea + '\n\n' +
+      'काम: ऊपर वाले base idea से प्रेरित होकर एक बिल्कुल नया, अलग और emotional idea दो।\n' +
+      'Rules:\n' +
+      '1) Output सिर्फ 1 लाइन में दो\n' +
+      '2) 20-35 शब्दों के बीच हो\n' +
+      '3) Simple Hindi में हो\n' +
+      '4) Base idea की exact wording repeat मत करो\n' +
+      '5) कोई numbering, quotes, JSON या extra text नहीं';
+
+    return askClaude(prompt).then(function (txt) {
+      return (txt || '').replace(/[\r\n]+/g, ' ').trim();
+    });
+  }
+
   function openDurModal() {
     if (!selIdea) return;
-    if (!getKey()) { showApiScreen(); return; }
     durModal.classList.add('open');
   }
 
@@ -517,6 +680,9 @@
     if (selDuration === '20-25 मिनट') scenesHint = '22-28';
     if (selDuration === '25-30 मिनट') scenesHint = '28-35';
 
+    var uniquenessToken =
+      'UNIQ-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
+
     var prompt =
       'तुम एक professional Hindi animated cartoon scriptwriter हो।\n\n' +
       'Category: ' + selCat + '\n' +
@@ -541,9 +707,11 @@
       'NARRATOR:\n(सीख या कहानी आगे बढ़ाना)\n\n' +
       '---\n' +
       'भाषा: सरल बोलचाल हिंदी — "अरे भैया", "हे भगवान", "राम राम", "बाप रे"\n' +
-      'Script ' + selDuration + ' के लिए पूरी लिखो — बीच में बिल्कुल मत रोको।';
+      'Script ' + selDuration + ' के लिए पूरी लिखो — बीच में बिल्कुल मत रोको।\n' +
+      'हर बार पूरी तरह नई और अलग script लिखो; पहले जैसी lines repeat मत करो।\n' +
+      'Variation seed: ' + uniquenessToken;
 
-    gemini(prompt)
+    requestUniqueScript(prompt, 0)
       .then(function (text) {
         scriptOutput.innerHTML = formatScript(text || '');
       })
@@ -557,6 +725,34 @@
         genBtn.disabled = false;
         genBtn.textContent = '🎬 इस Idea से Script बनाओ';
       });
+  }
+
+  function normalizeScriptForSignature(text) {
+    return (text || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function requestUniqueScript(prompt, attempt) {
+    return askClaude(prompt).then(function (text) {
+      var out = (text || '').trim();
+      var sig = normalizeScriptForSignature(out);
+
+      if (!sig) return out;
+
+      if (!generatedScriptSignatures.has(sig)) {
+        generatedScriptSignatures.add(sig);
+        return out;
+      }
+
+      if (attempt >= 2) return out;
+
+      var retryPrompt =
+        prompt +
+        '\nIMPORTANT: यह output पहले जैसा आया। अब पूरी तरह अलग कहानी, अलग scenes और अलग dialogues लिखो।';
+      return requestUniqueScript(retryPrompt, attempt + 1);
+    });
   }
 
   function formatScript(raw) {
