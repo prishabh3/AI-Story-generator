@@ -339,8 +339,8 @@
     var key = (apiInput.value || '').trim();
     apiError.style.display = 'none';
     if (!key) {
-      apiError.textContent = '⚠️ API key paste करो';
-      apiError.style.display = 'block';
+      hideApiScreen();
+      checkBackend();
       return;
     }
     if (key.indexOf('sk-ant-') !== 0) {
@@ -399,12 +399,15 @@
     })
       .then(function (r) {
         if (!r.ok) {
-          return r.json().then(function (e) {
-            var msg = (e && e.error) || ('HTTP ' + r.status);
-            throw new Error(msg);
-          }).catch(function () {
-            throw new Error('Network/HTTP error: ' + r.status);
-          });
+          return r.json().then(
+            function (e) {
+              var msg = (e && e.error) || ('HTTP ' + r.status);
+              throw new Error(msg);
+            },
+            function () {
+              throw new Error('Network/HTTP error: ' + r.status);
+            }
+          );
         }
         return r.json();
       })
@@ -450,7 +453,7 @@
       'झूठे आरोपों के बाद एक मां अपनी बेटी की इज्जत के लिए लड़ती है।',
       'मजदूर पिता का बेटा मेहनत से अफसर बनकर गांव लौटता है।',
       'भाई-बहन की जोड़ी परिवार की खोई हुई जमीन वापस लाती है।',
-      'मंदिर की घंटी से जुड़ा रहस्य गरीब परिवार की जिंदगी बदल देता है。',
+      'मंदिर की घंटी से जुड़ा रहस्य गरीब परिवार की जिंदगी बदल देता है।',
       'त्याग करने वाली पत्नी की सच्चाई देर से सही, सबको समझ आती है।',
       'एक छोटी सी दया पूरे गांव में इंसानियत जगा देती है।'
     ];

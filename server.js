@@ -9,10 +9,13 @@ let ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const CLAUDE_MODEL =
   process.env.CLAUDE_MODEL || 'claude-3-5-sonnet-latest';
 
-if (!ANTHROPIC_API_KEY) {
+let OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o';
+
+if (!ANTHROPIC_API_KEY && !OPENAI_API_KEY) {
   // eslint-disable-next-line no-console
   console.warn(
-    'ANTHROPIC_API_KEY is not set. Create a .env file with ANTHROPIC_API_KEY=your_claude_key'
+    'No API key set. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to your .env file.'
   );
 }
 
@@ -21,14 +24,24 @@ app.use(express.json());
 // Serve the existing frontend (index.html, CSS, JS) from this folder
 app.use(express.static(__dirname));
 
+// Determine active provider: OpenAI preferred when both are set
+function activeProvider() {
+  if (OPENAI_API_KEY) return 'openai';
+  if (ANTHROPIC_API_KEY) return 'anthropic';
+  return null;
+}
+
 app.get('/api/health', (req, res) => {
+  const provider = activeProvider();
   res.json({
     ok: true,
-    model: CLAUDE_MODEL,
-    hasToken: Boolean(ANTHROPIC_API_KEY),
+    provider: provider,
+    model: provider === 'openai' ? OPENAI_MODEL : CLAUDE_MODEL,
+    hasToken: Boolean(provider),
   });
 });
 
+// Set Anthropic (Claude) key at runtime
 app.post('/api/set-key', (req, res) => {
   const rawKey = (req.body && req.body.apiKey ? String(req.body.apiKey) : '').trim();
   if (!rawKey) {
@@ -38,7 +51,20 @@ app.post('/api/set-key', (req, res) => {
     return res.status(400).json({ error: 'Invalid key format. Expected sk-ant-...' });
   }
   ANTHROPIC_API_KEY = rawKey;
-  return res.json({ ok: true });
+  return res.json({ ok: true, provider: 'anthropic' });
+});
+
+// Set OpenAI key at runtime
+app.post('/api/set-openai-key', (req, res) => {
+  const rawKey = (req.body && req.body.apiKey ? String(req.body.apiKey) : '').trim();
+  if (!rawKey) {
+    return res.status(400).json({ error: 'Missing apiKey' });
+  }
+  if (!rawKey.startsWith('sk-')) {
+    return res.status(400).json({ error: 'Invalid key format. Expected sk-...' });
+  }
+  OPENAI_API_KEY = rawKey;
+  return res.json({ ok: true, provider: 'openai' });
 });
 
 app.post('/api/generate', async (req, res) => {
@@ -46,13 +72,54 @@ app.post('/api/generate', async (req, res) => {
   if (!prompt.trim()) {
     return res.status(400).json({ error: 'Missing prompt' });
   }
-  if (!ANTHROPIC_API_KEY) {
+
+  const provider = activeProvider();
+  if (!provider) {
     return res
       .status(500)
-      .json({ error: 'ANTHROPIC_API_KEY not configured on server' });
+      .json({ error: 'No API key configured. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to your .env file.' });
   }
 
   try {
+    // ── OpenAI ──────────────────────────────────────────────────────────────
+    if (provider === 'openai') {
+      const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENAI_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          max_tokens: 4096,
+          temperature: 0.9,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+
+      const textBody = await openaiRes.text();
+
+      if (!openaiRes.ok) {
+        return res
+          .status(openaiRes.status)
+          .json({ error: 'OpenAI API error', details: textBody });
+      }
+
+      let parsed;
+      try { parsed = JSON.parse(textBody); } catch (e) { parsed = null; }
+
+      const outText =
+        (parsed &&
+          parsed.choices &&
+          parsed.choices[0] &&
+          parsed.choices[0].message &&
+          parsed.choices[0].message.content) ||
+        textBody;
+
+      return res.json({ text: outText, provider: 'openai' });
+    }
+
+    // ── Anthropic / Claude ───────────────────────────────────────────────────
     const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -92,7 +159,7 @@ app.post('/api/generate', async (req, res) => {
     }
     if (!outText) outText = textBody;
 
-    return res.json({ text: outText });
+    return res.json({ text: outText, provider: 'anthropic' });
   } catch (err) {
     return res
       .status(500)
