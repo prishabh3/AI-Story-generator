@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompt Library — 528 Hindi Cartoon Script Prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a18; --card: #121220; --border: #252545;
+    --accent: #f7c948; --accent2: #ff6b6b; --accent3: #6bffb8;
+    --purple: #c4b5fd; --text: #e8e8ff; --muted: #7777aa; --input-bg: #1a1a30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Hind', sans-serif; min-height: 100vh; padding-bottom: 60px; }
+
+  .topbar {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-brand { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .back-link { color: var(--muted); font-size: .82rem; text-decoration: none; border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; transition: all .2s; white-space: nowrap; }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .hero { text-align: center; padding: 40px 16px 28px; }
+  .hero h1 { font-family: 'Baloo 2', cursive; font-size: 1.9rem; font-weight: 800; color: var(--accent); }
+  .hero p { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  .hero-count { display: inline-block; background: rgba(107,255,184,.1); border: 1px solid rgba(107,255,184,.3); color: var(--accent3); border-radius: 20px; padding: 4px 16px; font-size: .82rem; font-weight: 700; margin-top: 10px; }
+
+  .controls { max-width: 960px; margin: 0 auto 24px; padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .search-wrap { position: relative; }
+  .search-input {
+    width: 100%; background: var(--input-bg); border: 2px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: 'Hind', sans-serif;
+    font-size: .95rem; padding: 12px 16px 12px 44px; outline: none; transition: border-color .2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; pointer-events: none; }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 22px; padding: 7px 16px; font-family: 'Hind', sans-serif;
+    font-size: .83rem; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: rgba(247,201,72,.12); border-color: var(--accent); color: var(--accent); }
+  .filter-btn.dur-btn.active { background: rgba(107,255,184,.12); border-color: var(--accent3); color: var(--accent3); }
+
+  .results-info { max-width: 960px; margin: 0 auto 16px; padding: 0 16px; font-size: .82rem; color: var(--muted); }
+  .results-info span { color: var(--accent3); font-weight: 700; }
+
+  .grid { max-width: 960px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+  .prompt-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .prompt-card:hover { border-color: rgba(247,201,72,.35); box-shadow: 0 4px 20px rgba(247,201,72,.08); }
+
+  .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cat-badge {
+    background: rgba(196,181,253,.1); border: 1px solid rgba(196,181,253,.25);
+    color: var(--purple); border-radius: 20px; padding: 3px 10px;
+    font-size: .73rem; font-weight: 700; white-space: nowrap;
+  }
+
+  .idea-text { font-size: .88rem; color: var(--text); line-height: 1.6; flex: 1; }
+
+  .copy-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .copy-dur-btn {
+    flex: 1; min-width: 0;
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 7px 6px; font-family: 'Hind', sans-serif;
+    font-size: .75rem; font-weight: 600; cursor: pointer; transition: all .2s; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .copy-dur-btn:hover { border-color: var(--accent3); color: var(--accent3); background: rgba(107,255,184,.07); }
+  .copy-dur-btn.copied { border-color: var(--accent3); color: var(--accent3); background: rgba(107,255,184,.15); }
+
+  .no-results { text-align: center; padding: 60px 16px; color: var(--muted); }
+  .no-results p { font-size: 1.1rem; margin-top: 12px; }
+
+  @media (max-width: 500px) {
+    .hero h1 { font-size: 1.4rem; }
+    .grid { grid-template-columns: 1fr; }
+    .copy-dur-btn { font-size: .7rem; padding: 7px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">📚 Prompt Library</div>
+  <a class="back-link" href="/">← Main Site पर जाओ</a>
+</div>
+
+<div class="hero">
+  <h1>🎬 Hindi Cartoon Script Prompts</h1>
+  <p>कोई भी prompt copy करो और ChatGPT / Gemini में paste करो — script तैयार</p>
+  <div class="hero-count">528 prompts ready to copy</div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search" type="text" placeholder="Idea में keyword search करो… (e.g. माँ, ज़मीन, बेटी)"/>
+  </div>
+  <div class="filter-row" id="cat-filters">
+    <button class="filter-btn active" data-cat="all" type="button">🗂 सभी categories</button>
+  </div>
+  <div class="filter-row" id="dur-filters">
+    <button class="filter-btn dur-btn active" data-dur="all" type="button">⏱ सभी durations</button>
+    <button class="filter-btn dur-btn" data-dur="15-20 मिनट" type="button">15–20 मिनट</button>
+    <button class="filter-btn dur-btn" data-dur="20-25 मिनट" type="button">20–25 मिनट</button>
+    <button class="filter-btn dur-btn" data-dur="25-30 मिनट" type="button">25–30 मिनट</button>
+  </div>
+</div>
+
+<div class="results-info" id="results-info"><span id="count">528</span> prompts दिख रहे हैं</div>
+<div class="grid" id="grid"></div>
+<div class="no-results" style="display:none" id="no-results">
+  <div style="font-size:2.5rem">🔍</div>
+  <p>कोई prompt नहीं मिला — दूसरा keyword try करो</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DURATIONS = ['15-20 मिनट', '20-25 मिनट', '25-30 मिनट'];
+
+  var CATEGORIES = [
+    {
+      name: 'सास-बहू की कहानी', emoji: '👩‍👧',
+      ideas: [
+        'सास अपनी बहू को हमेशा गलत समझती है, पर एक दिन सच्चाई सामने आती है जो दोनों को रुला देती है।',
+        'बहू अपनी बीमार सास की सेवा करती है जबकि उसका पति शहर में काम पर है और किसी को कुछ नहीं पता।',
+        'सास की पुरानी गलती जो बहू ने माफ तो कर दी, लेकिन कभी भुलाई नहीं — और उसका राज़ सालों बाद खुला।',
+        'दो सासें अपनी-अपनी बहुओं की तुलना करती हैं, पर अंत में सच्चाई पलट जाती है और दोनों को शर्म आती है।',
+        'बहू की त्याग की भावना देखकर कठोर सास का दिल धीरे-धीरे बदल जाता है — एक भावुक सफर।',
+        'घर की बड़ी बहू और छोटी बहू के बीच सास का न्याय — कौन सही था, यह सबको देर से पता चला।',
+        'सास जब खुद बहू थी — वो पुरानी कहानी जो आज उसकी अपनी बहू जी रही है।',
+        'बहू का एक राज़ जो सास को पता चलता है और दोनों के बीच का रिश्ता हमेशा के लिए बदल जाता है।',
+        'परदेस में काम करने वाले बेटे की माँ और बीवी का संघर्ष — दोनों सही हैं, पर एक साथ नहीं रह सकतीं।',
+        'सास ने बहू को घर से निकाला, पर किस्मत ने ऐसा पलटवार किया कि सास को माफी माँगनी पड़ी।',
+        'बहू की कमाई से चलता है पूरा घर, पर उसे इज्जत नहीं मिलती — जब तक एक सच्चाई सबके सामने नहीं आई।',
+        'सास की बीमारी में बहू ने दिन-रात सेवा की जो पूरे गांव ने देखा — पर बेटे को बाद में पता चला।',
+        'बहू पर चोरी का इल्जाम लगाया गया, और जब सच्चाई सामने आई तो सास रो पड़ी।',
+        'दोनों का एक ही सपना था — घर में सुकून — पर रास्ता अलग था। एक दिन रास्ते मिले।',
+        'सास की मृत्यु से पहले बहू को दिया गया एक अनमोल वरदान जिसने पूरे परिवार की किस्मत बदली।',
+        'नई बहू पुराने घर की रीतों को बदलना चाहती है — टकराव हुआ, फिर दोनों ने एक-दूसरे को समझा।',
+        'जेठानी और देवरानी की लड़ाई में सास ने जो फैसला किया वो पूरे गांव में मिसाल बन गई।',
+        'सास ने अपनी सारी ज़मीन बेटे के नाम की, बहू ने क्या किया — जवाब किसी ने नहीं सोचा था।',
+        'बहू की पढ़ाई को सास ने सालों रोका, और एक दिन खुद उसे आगे बढ़ाने के लिए अपनी चूड़ियाँ बेच दीं।',
+        'सास और बहू मिलकर घर को दिवालिया होने से बचाती हैं जब बेटा बीमार पड़ जाता है।',
+        'बहू का पहला करवाचौथ व्रत — और उस एक दिन ने सास का दिल हमेशा के लिए पिघला दिया।',
+        'सास की आखिरी इच्छा जो बहू ने पूरी की — भले ही उसे खुद तकलीफ उठानी पड़ी।'
+      ]
+    },
+    {
+      name: 'भाई-बहन की कहानी', emoji: '👫',
+      ideas: [
+        'भाई ने अपनी बहन की शादी के लिए सालों की जमा-पूंजी एक पल में लगा दी — बहन को बाद में पता चला।',
+        'बहन ने अपने भाई की जिंदगी बचाई, पर कभी किसी से नहीं बताया — यह राज़ उसकी मौत के बाद खुला।',
+        'भाई-बहन बचपन में बाढ़ में अलग हुए। सालों बाद मिले तो एक-दूसरे को पहचान नहीं पाए।',
+        'बहन की नौकरी के सारे पैसे भाई की पढ़ाई पर लगते रहे — भाई को यह बात कभी नहीं बताई।',
+        'भाई ने बहन को गलत समझकर शादी रोक दी — सच पता चला तो ज़िंदगी भर पछताया।',
+        'बड़ी बहन ने माँ-बाप के जाने के बाद छोटे भाई को माँ की तरह पाला — कभी शिकायत नहीं की।',
+        'भाई की शादी के बाद घर में बहन अकेली पड़ गई — पर उसने भाई के सुख में अपनी खुशी ढूंढ ली।',
+        'बहन का दिया हुआ आशीर्वाद जो संकट के समय भाई के लिए कवच बन गया।',
+        'भाई ने बहन की खातिर अपनी सरकारी नौकरी छोड़ दी — कारण जानकर पूरा गांव हैरान रह गया।',
+        'दो भाइयों के बीच बहन प्यार और न्याय का पुल बनी रही — जब तक वो रही, घर एक रहा।',
+        'बहन ने अपनी पैतृक ज़मीन भाई को दी, बदले में उसे क्या मिला — जवाब पैसों में नहीं था।',
+        'भाई जेल चला गया झूठे इल्जाम में — बहन ने अकेले लड़कर उसे निर्दोष साबित किया।',
+        'अमीर भाई और गरीब बहन — ज़रूरत के वक्त किसने किसका साथ दिया, यही असली कहानी है।',
+        'बहन की बेटी को भाई ने अपनी बेटी मानकर पाला — जब बहन का पति गुज़र गया।',
+        'भाई ने बहन की शादी तोड़ दी एक गलतफहमी में — और बाद में ज़िंदगी भर उस फैसले के साथ जीता।',
+        'बहन ने अपनी सोने की चूड़ियाँ बेचकर भाई का कर्ज़ चुकाया — भाई को 10 साल बाद पता चला।',
+        'भाई-बहन का बचपन में किया एक वादा जो 20 साल बाद याद आया — और उसे पूरा करने की कीमत चुकाई।',
+        'बहन की दुआ से भाई को वो नौकरी मिली जो सबने नामुमकिन कही थी — गांव वाले चमत्कार मानते हैं।',
+        'भाई ने अमीर होने पर बहन को पहचानने से मना कर दिया — क्यों, यह जानकर दिल टूट जाता है।',
+        'बहन की शादी में भाई ने जो किया वो पूरे गांव ने देखा और आज भी लोग उसकी मिसाल देते हैं।',
+        'दो बहनों और एक भाई का परिवार — जब भाई बीमार पड़ा तो दोनों बहनों की असली परीक्षा हुई।',
+        'भाई की मौत के बाद बहन ने उसका अधूरा सपना पूरा किया — उसी गांव में, उसी मेहनत से।'
+      ]
+    },
+    {
+      name: 'लालच और सजा', emoji: '💰',
+      ideas: [
+        'सेठ ने गरीब किसान की ज़मीन कागज़ों में हेरफेर करके हड़पी — किस्मत ने ऐसा बदला लिया कि सेठ कंगाल हो गया।',
+        'लालची बेटे ने बीमार बाप की संपत्ति हथियाने के लिए जो जाल बिछाया, उसमें खुद फंस गया।',
+        'पड़ोसी की खुशी देख नहीं सका — लालच में इतना डूबा कि अपना घर-परिवार भी खो दिया।',
+        'सोने की खान का लालच जिसने पूरे गांव को बर्बाद किया — एक-एक घर टूटता गया।',
+        'झूठा मुकदमा लड़ा संपत्ति के लिए — अंत में खुद ऐसे फंसा कि ज़मीन तो गई ही, इज्जत भी गई।',
+        'गांव के कुएं पर कब्जा जमाने वाले सेठ का अंजाम — जब पानी की एक-एक बूंद ने हिसाब माँगा।',
+        'नकली दवाई बेचने वाले का सच जब सामने आया — गांव के लोगों ने मिलकर न्याय किया।',
+        'दो भाइयों में बाप की ज़मीन को लेकर इतनी लड़ाई हुई कि माँ की अर्थी पर भी नहीं बोले।',
+        'लालची साहूकार ने गरीब किसान से ब्याज पर ब्याज वसूला — गाँव ने मिलकर जो किया वो कानून से भी बड़ा था।',
+        'नकली बाबा चमत्कार के नाम पर पूरे गांव को ठग रहा था — एक बच्चे ने भेद खोल दिया।',
+        'पंच ने रिश्वत लेकर गलत फैसला किया — गांव ने एकजुट होकर उसे वो सबक सिखाया जो याद रहेगा।',
+        'व्यापारी ने अनाज में मिलावट की — जब उसके अपने घर में खाना खाने से बच्चा बीमार पड़ा।',
+        'बेटे ने माँ की पेंशन छुपाई और झूठ बोलता रहा — जब माँ को पता चला तो उसने जो किया वो अनोखा था।',
+        'पटवारी ने ज़मीन के कागज़ बदले — अनपढ़ किसान ने अपनी समझदारी से उसे बेनकाब किया।',
+        'शादी में दहेज का लालच — जब बहू ने मना किया तो घरवालों ने सोचा नहीं था कि वो इतनी मज़बूत होगी।',
+        'मंदिर की दान पेटी से चोरी करने वाले का हाथ जब खुद उस पर भारी पड़ा — गांव वाले भगवान का चमत्कार मानते हैं।',
+        'ठेकेदार ने सड़क में घटिया सामान लगाया — और पहली बारिश में उसी सड़क पर उसकी गाड़ी फंसी।',
+        'फसल में मिलावट करके मुनाफा कमाने वाले किसान का पछतावा जब उसकी खुद की फसल बर्बाद हुई।',
+        'लालच में आकर गरीब की बेटी की शादी तोड़ दी — भगवान का न्याय इतने अनोखे तरीके से आया कि सब दंग रह गए।',
+        'लालची रिश्तेदार विरासत के लिए इकट्ठे हुए — और उन्हें जो मिला वो उन्होंने सोचा भी नहीं था।',
+        'नकली डॉक्टर ने पूरे गांव को ठगा — जब असली डॉक्टर आया तो सच्चाई परत दर परत खुली।',
+        'सोने की चेन चुराने वाले की चोरी एक बच्चे ने देखी थी — और उस बच्चे ने चुप रहकर जो सिखाया, वो अनमोल है।'
+      ]
+    },
+    {
+      name: 'भगवान का चमत्कार', emoji: '🙏',
+      ideas: [
+        'भूखे गरीब के घर के बाहर एक अजनबी आया, खाना माँगा, और जाते-जाते जो दे गया वो किसी ने नहीं सोचा था।',
+        'मरते बच्चे की माँ की दुआ रात को कबूल हुई — सुबह जो हुआ वो डॉक्टर भी नहीं समझा सके।',
+        'मंदिर की पुरानी मूर्ति ने संकट के समय रास्ता दिखाया — उस रात पुजारी को क्या दिखा?',
+        'नि:संतान दंपत्ति को एक साधु का चमत्कारी आशीर्वाद मिला — और नौ महीने बाद जो हुआ उसे सब याद करते हैं।',
+        'बाढ़ में डूबते गांव को एक अदृश्य सहारे ने बचाया — जिसे किसी ने देखा नहीं, पर सबने महसूस किया।',
+        'किसान की सूखी ज़मीन पर अचानक पानी का चश्मा फूट पड़ा — और पूरे गांव को उस किसान की बात याद आई।',
+        'अंधे बच्चे की माँ ने 40 दिन व्रत रखा — 41वें दिन जो हुआ वो श्रद्धा की जीत थी।',
+        'एक साधु के आशीर्वाद से बदली एक परिवार की किस्मत — कुछ महीने पहले वो परिवार सड़क पर था।',
+        'भगवान खुद एक गरीब के वेश में आए — जब पहचाना तो देर हो चुकी थी, पर निशान छोड़ गए थे।',
+        'मृत माँ की आत्मा ने अपने बच्चों को उस रात बचाया जब घर में आग लगी — पड़ोसी गवाह हैं।',
+        'नवरात्र की सातवीं रात माता ने दर्शन दिए — किसे और क्यों, यह जानकर सब नतमस्तक हो गए।',
+        'गाय की नि:स्वार्थ सेवा करने वाले किसान को मिला एक अनोखा वरदान जो पूरी पीढ़ी को मिला।',
+        'मंदिर की पत्थर की मूर्ति से आँसू निकले — पूरे गांव ने देखा, पर कारण बाद में समझ आया।',
+        'भगवान ने सपने में रास्ता दिखाया — सुबह उस रास्ते पर चला तो उस दिन की कहानी ज़िंदगी बदल गई।',
+        'मंदिर तोड़ने वाले ठेकेदार को मिली सज़ा — इतनी जल्दी और इतने अनोखे तरीके से कि सबकी रूह काँप गई।',
+        'तुलसी के पौधे का रहस्य जो पीढ़ियों से उस घर की रक्षा करता आया — एक दिन उसका सच सामने आया।',
+        'एकादशी का व्रत रखने वाली बुढ़िया के साथ जो हुआ — उसने जो माँगा था वो मिल गया, पर कैसे?',
+        'भगवान राम के नाम की शक्ति — एक झूठे इल्जाम से इंसान बचा, और वो बचाव किसी ने नहीं देखा था।',
+        'बच्चे की एक मासूम प्रार्थना जो भगवान ने सुनी — बड़ों की दुआएं रहीं अनसुनी, पर बच्चे की मानी।',
+        'गांव में अकाल पड़ा, पुजारी ने 7 दिन प्रार्थना की — आठवें दिन ऐसी बारिश हुई जो पहले कभी नहीं हुई।',
+        'चोर ने मंदिर लूटा — अगली सुबह सारा सामान मंदिर के सामने रखा था, और चोर खुद आकर माफी माँग रहा था।',
+        'बीमार बाप के लिए बेटी ने जो व्रत रखा — और उसके बाद के 7 दिनों की कहानी जो कोई नहीं भूल सकता।'
+      ]
+    },
+    {
+      name: 'बेटी की कहानी', emoji: '👧',
+      ideas: [
+        'बेटी ने पढ़-लिखकर घर की गरीबी मिटाई — उस दिन बाप का सिर जितना ऊंचा हुआ, उसे शब्द नहीं मिलते।',
+        'जो बाप बेटी को बोझ समझता था, उसे जब असली अहसास हुआ तब वो रात उसे ज़िंदगी भर याद रही।',
+        'गांव की पहली लड़की जो पढ़ने शहर गई — उसे क्या-क्या झेलना पड़ा और वो कैसे वापस आई विजेता बनकर।',
+        'बेटी ने शादी से मना किया — कारण जानकर उसके बाप ने जो किया वो आज भी उस गांव में याद किया जाता है।',
+        'बाप की बीमारी में बेटी ने जो किया वो सगा बेटा भी नहीं कर सकता — बेटे को खुद शर्म आई।',
+        'बेटी को बचपन में अनाथालय छोड़ा था — 20 साल बाद मिली तो बाप ने पहचाना नहीं, पर बेटी ने पहचाना।',
+        'दो बेटियों में बाप ने भेदभाव किया — एक ने सहा, एक ने लड़ी — दोनों की कहानी एक-दूसरी से उलट है।',
+        'बेटी की सारी कमाई भाई की शादी में लगी — भाई को बाद में जब पता चला तो उसने क्या किया?',
+        'ससुराल में ज़ुल्म सहती रही — एक दिन आवाज़ उठाई और पूरे गांव ने साथ दिया।',
+        'माँ की मौत के बाद बेटी ने बिखरे परिवार को वापस एक किया — खुद टूटकर भी सबको जोड़ती रही।',
+        'बेटी का गाना सुनकर पूरा गांव इकट्ठा हो गया — और उस एक गाने ने बाप की ज़िंदगी बदल दी।',
+        'बाप ने बेटी की पढ़ाई के लिए खेत बेचा — बेटी ने वही खेत वापस दिलाया, दस गुना कीमत पर।',
+        'गोद ली हुई बेटी ने साबित किया — खून से बड़ा होता है वो प्यार जो बेटे-बेटी का होता है।',
+        'बेटी ने अकेले कोर्ट में लड़कर बाप की ज़मीन वापस दिलाई — वकील से लेकर जज तक हैरान था।',
+        'अंधी बेटी का हुनर इतना था कि जो आँखें देख नहीं सकतीं, वो हाथ पूरे गांव की पहचान बन गए।',
+        'बेटी की शादी में बाप के पास पैसे नहीं थे — गांव ने मिलकर जो किया वो किसी फिल्म से कम नहीं।',
+        'बेटी ने 15 साल बाद माँ को देखा — पहचाना नहीं, पर दिल ने महसूस किया। मिलाप की कहानी।',
+        'गांव की पहली लड़की जिसने स्कूल खोला — मास्टर जी की बेटी की वो कहानी जो आज भी जीती है।',
+        'बेटी ने गांव में अस्पताल खुलवाया — कैसे, यह जानकर पता चलता है कि एक बेटी क्या कर सकती है।',
+        'दो बेटियों में एक की शादी तय हुई — दूसरी की खुशी देखकर भी दिल में क्या था, वो कहानी अलग है।',
+        'बेटी को जन्म देने पर शर्मिंदा होने वाला बाप — बेटी ने जब कमाल किया तो वही बाप सबसे पहले रोया।',
+        'बेटी की आखिरी चिट्ठी जो बाप को मिली — हर शब्द में इतना प्यार था कि पढ़ने वाले रो पड़े।'
+      ]
+    },
+    {
+      name: 'गरीब की जीत', emoji: '🌾',
+      ideas: [
+        'मज़दूर का बेटा IAS बना — उस सफर में जो-जो हुआ, हर पल एक अलग कहानी है।',
+        'गरीब किसान की फसल चुराई सेठ ने — भगवान का न्याय इस तरह हुआ कि सेठ खुद किसान के पास आया।',
+        'छोटे से ढाबे वाले ने अपनी ईमानदारी से उस सेठ को मात दी जिसने उसे बर्बाद करने की कोशिश की।',
+        'गरीब विधवा की ज़मीन पर कब्जा हुआ — पंचायत में जब वो बोली तो पूरे गांव को आवाज़ ने झकझोर दिया।',
+        'झोपड़ी में रहने वाला बच्चा जो पढ़-लिखकर पूरे गांव का सहारा बन गया।',
+        'भीख माँगने वाले बुज़ुर्ग की असली पहचान जब सामने आई तो जो लोग उसे हटाते थे वो पानी-पानी हो गए।',
+        'गरीब दूल्हे की शादी टूट गई पैसे के अभाव में — किस्मत ने अगले ही हफ्ते जो किया वो अविश्वसनीय है।',
+        'मज़दूर माँ ने अपने तीन बच्चों को पढ़ाने के लिए जो-जो किया — हर दिन एक नई लड़ाई थी।',
+        'गरीब का इलाज जब पैसे नहीं थे — एक अनजान इंसान ने सब कुछ किया और नाम भी नहीं बताया।',
+        'चाय की दुकान वाले का बेटा डॉक्टर बना — उस दिन माँ की आँखों में जो आँसू थे वो खुशी के थे।',
+        'गरीब परिवार की बेटी ने लोकगीत गाकर वो मुकाम हासिल किया जो अमीर भी नहीं कर सके।',
+        'ठंड में बेघर परिवार के सामने एक दरवाज़ा खुला — उस इंसान ने जो किया वो असली इंसानियत है।',
+        'कर्ज़ में डूबे किसान को एक ईमानदार सरपंच ने जो सहारा दिया वो पूरे गांव ने देखा।',
+        'गरीब कारीगर का हुनर जब शहर पहुँचा — उसकी ज़िंदगी बदली, पर वो गांव को कभी नहीं भूला।',
+        'टूटे हुए परिवार को गरीबी ने एक किया — जब सबके पास कुछ नहीं था तो एक-दूसरे के लिए सब था।',
+        'अनाथ बच्चे ने अपनी पेंटिंग बेचकर स्कूल की फीस भरी — फिर जो हुआ उसने सबकी आँखें खोलीं।',
+        'गरीब का सच बोलना ही उसकी सबसे बड़ी ताकत बनी — जहाँ पैसा नहीं काम आया, वहाँ सच ने किया।',
+        'दादा से पोते तक — तीन पीढ़ियों की मेहनत और उस चौथी पीढ़ी की कामयाबी जो सबकी आँखें भर देती है।',
+        'गांव का सबसे गरीब इंसान सबसे अमीर निकला — दिल से। जब ज़रूरत आई तो वो अकेला था जिसने दिया।',
+        'गांव के नाई के बेटे ने वो कर दिखाया जिसने पूरे गांव की इज्जत बचाई — शहर में भी नाम हुआ।',
+        'बाढ़ में सब कुछ बह गया — घर, खेत, सामान — पर उस परिवार ने फिर खड़े होकर जो किया वो मिसाल है।',
+        'गरीब की ईमानदारी ने उस अमीर को शर्मिंदा किया जो समझता था पैसे से सब मिलता है।'
+      ]
+    },
+    {
+      name: 'पारिवारिक नाटक', emoji: '🏠',
+      ideas: [
+        'परिवार में ज़मीन का बंटवारा — रिश्ते टूटे या बचे, यह उस एक रात के फैसले पर था।',
+        'बड़े भाई की बात नहीं मानी — और नतीजा पूरे परिवार ने सालों तक भोगा।',
+        'माँ की तबीयत बिगड़ी — चारों बेटे कहाँ थे उस वक्त, यही असली कहानी है।',
+        'परिवार का एक राज़ जो 30 साल बाद खुला — और उसने रिश्तों की परिभाषा बदल दी।',
+        'घर का बड़ा बेटा हमेशा गलत निर्णय लेता था — क्यों, यह किसी को नहीं पता था। जब पता चला तब देर हो चुकी थी।',
+        'छोटी बहू ने पूरे बिखरे परिवार को एक किया — और जो तरीका उसने अपनाया वो किसी ने नहीं सोचा था।',
+        'परिवार टूटने की कगार पर था — एक छोटी घटना ने सब कुछ पलट दिया, रात भर में।',
+        'पोते ने दादा-दादी को वृद्धाश्रम से वापस घर लाया — पर यह लड़ाई आसान नहीं थी।',
+        'घर में सौतेली माँ आई — बच्चों की असली माँ की याद और नई माँ की कोशिश की कहानी।',
+        'पिता की मौत के बाद घर में जो हुआ — संपत्ति, रिश्ते और सच्चाई — तीनों ने एक-दूसरे से टकराया।',
+        'बेटे ने माँ-बाप को शहर बुलाया — और जो शहर में हुआ उसे देखकर वो वापस गांव भाग आए।',
+        'परिवार की इज्जत बचाने के लिए बड़ी बेटी ने जो कुर्बानी दी वो किसी को नहीं पता।',
+        'नाना-नानी का घर — एक बच्चे की नज़र से देखी वो दुनिया जो बड़े नहीं देख पाते।',
+        'तीन पीढ़ियाँ — दादा, बेटा, पोता — एक ही छत के नीचे, तीन अलग दुनिया, एक साझा दर्द।',
+        'घर में पैसा आया तो रिश्ते बदल गए — जो पहले एक थे वो अलग हुए, जो अलग थे वो पास आए।',
+        'माँ की बनाई रोटी का स्वाद — परदेस में रहते बेटे को जब याद आया तो जो हुआ वो भावुक कहानी है।',
+        'बिखरे परिवार को एक बच्चे की बीमारी ने जोड़ा — दुख ने वो काम किया जो खुशी नहीं कर पाई।',
+        'परिवार का सबसे कमज़ोर दिखने वाला सदस्य जो मुश्किल में सबसे मज़बूत निकला।',
+        'भाई-भाई में 10 साल की दुश्मनी — माँ की मौत ने उस रात जो किया, वो जादू से कम नहीं।',
+        'घर में रहने वाला नौकर जो असल में परिवार का हिस्सा था — जब वो गया तो खालीपन समझ आया।',
+        'पुश्तैनी घर बेचने की नौबत आई — परिवार ने मिलकर जो तरकीब निकाली वो किसी के दिमाग में नहीं आती।',
+        'बेटे की शादी के बाद माँ अकेली हो गई — पर उसने कभी शिकायत नहीं की। क्यों — यह जानकर दिल भर आता है।'
+      ]
+    },
+    {
+      name: 'प्रेम और त्याग', emoji: '❤️',
+      ideas: [
+        'पति ने पत्नी को गलत समझा — सच पता चला तो ज़िंदगी भर का पछतावा एक पल में आ गया।',
+        'पत्नी ने अपनी सारी खुशियाँ परिवार के लिए छोड़ दीं — किसी को पता नहीं था जब तक उसने खुद नहीं बताया।',
+        'माँ का प्यार — बच्चों के लिए जो किया वो देवी भी शायद नहीं कर सकती, यह कहानी वही साबित करती है।',
+        'दो प्रेमी जो मिल नहीं सके — त्याग की इस सच्ची कहानी में कोई बुरा नहीं, बस किस्मत अलग थी।',
+        'बाप ने अपने बेटे के लिए अपना सबसे बड़ा सपना मिट्टी में दफन कर दिया — बेटे को कभी नहीं बताया।',
+        'पत्नी बीमार थी — पति ने बिना सोचे नौकरी छोड़ दी। क्या हुआ आगे — उसकी ज़िंदगी की सबसे खूबसूरत कहानी।',
+        'प्यार में धोखा खाया — फिर भी माफ किया। वो माफी कैसे दी और क्यों दी — कहानी यहीं से शुरू होती है।',
+        'माँ ने चुपके से अपनी किडनी दे दी बेटे को — परिवार को बाद में पता चला, पर माँ ने मना किया था बताने से।',
+        'पति की मौत के बाद पत्नी ने अकेले जो किया — वो ज़िंदगी, वो हिम्मत, वो कहानी अनोखी है।',
+        'बेटे के प्यार के लिए माँ ने अपना घर, अपना गांव, सब छोड़ा — और बेटे को जब पता चला तब वो रो पड़ा।',
+        'दो बचपन के दोस्त — एक की जान बचाने के लिए दूसरे ने जो किया वो दोस्ती की सबसे बड़ी परिभाषा है।',
+        'बचपन का प्यार — 40 साल बाद मिले तो दोनों की आँखों में वही भाव था जो पहले था।',
+        'ससुर ने बहू को बेटी माना जब बेटे ने छोड़ दिया — उस ससुर की कहानी जो भगवान से कम नहीं।',
+        'बुढ़ापे में जब पति बीमार पड़ा — पत्नी ने 70 साल की उम्र में जो किया वो प्यार की सबसे बड़ी परिभाषा है।',
+        'त्याग करने वाली माँ को किसने याद किया — जब उसे सबसे ज़्यादा ज़रूरत थी उस वक्त कौन था पास।',
+        'दो भाइयों में एक ने दूसरे की खुशी के लिए अपनी शादी की कुर्बानी दी — और कभी शिकायत नहीं की।',
+        'प्यार की परीक्षा — जो दूर गया वो सच्चा निकला, जो पास था वो पराया निकला।',
+        'माँ ने ज़िंदगी भर बच्चों के लिए खाना बचाया, खुद कम खाया — बच्चों को जब पता चला तो सब टूट गए।',
+        'पत्नी ने पति की बुराई कभी किसी से नहीं की — क्यों, यह जानकर समझ आता है कि असली प्यार क्या होता है।',
+        'बेटे ने अपनी पूरी विरासत माँ के नाम की — बाकी भाइयों ने जो किया उसकी उम्मीद किसी को नहीं थी।',
+        'गांव का सबसे गरीब इंसान — जो किसी के लिए भी कुछ भी करता था और बदले में कभी कुछ नहीं माँगता था।',
+        'अंतिम समय में पति-पत्नी का मिलन — 40 साल बाद, अस्पताल के उस कमरे में जो आखिरी बातें हुईं।'
+      ]
+    }
+  ];
+
+  var PROMPT_TEMPLATE = function (category, idea, duration) {
+    var wordCount = duration === '15-20 मिनट' ? '2000-2500' :
+                    duration === '25-30 मिनट' ? '3500-4500' : '2800-3500';
+    var act1 = duration === '15-20 मिनट' ? '4-5' : duration === '25-30 मिनट' ? '7-8' : '5-7';
+    var act2 = duration === '15-20 मिनट' ? '8-10' : duration === '25-30 मिनट' ? '13-16' : '10-12';
+    var act3 = duration === '15-20 मिनट' ? '4-5' : duration === '25-30 मिनट' ? '7-9' : '5-7';
+
+    return 'Category  : ' + category + '\n' +
+      'Core Idea : ' + idea + '\n' +
+      'Duration  : ' + duration + ' (लगभग ' + wordCount + ' शब्दों का dialogue)\n\n' +
+      '─────────────────────────────────────────────────────────\n\n' +
+      'तुम एक professional Hindi YouTube cartoon scriptwriter हो।\n' +
+      'ऊपर दिए Category और Idea से एक complete Hindi cartoon script लिखो।\n\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      'STEP 1 — पहले किरदार define करो (script से पहले)\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      '4-5 किरदार बनाओ। हर किरदार के लिए:\n\n' +
+      'नाम      : (गांव का नाम — रामकली, सुखिया, धनिया, मोहन, हरिया, चम्पा, बिरजू)\n' +
+      'Role     : (माँ / बेटा / सास / पड़ोसी / सेठ / बेटी)\n' +
+      'स्वभाव  : (1 line — दयालु / कठोर / लालची / भोला)\n' +
+      'बोलने का तरीका : (प्यार से / चिल्लाकर / व्यंग्य से / धीरे-धीरे)\n\n' +
+      'एक protagonist (अच्छा/पीड़ित), एक antagonist (बुरा/गलत), बाकी supporting।\n' +
+      'हर किरदार की Hindi अलग लगे — protagonist और antagonist की आवाज़ अलग हो।\n\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      'STEP 2 — Story Structure (3 Acts)\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      'ACT 1 – Setup (' + act1 + ' scenes)\n' +
+      '• SCENE 1 एक HOOK से शुरू हो — कोई ऐसी बात जो viewer को पहले 30 seconds में रोक दे\n' +
+      '• किरदार introduce करो, problem का बीज बोओ\n\n' +
+      'ACT 2 – Conflict (' + act2 + ' scenes)\n' +
+      '• गलतफहमी / अन्याय / लालच धीरे-धीरे बढ़े\n' +
+      '• एक EMOTIONAL PEAK scene — protagonist का सबसे दर्दनाक moment, रुला देने वाला\n' +
+      '• हर scene के आखिर में एक छोटा tension जो viewer को अगले scene तक खींचे\n\n' +
+      'ACT 3 – Resolution (' + act3 + ' scenes)\n' +
+      '• सच्चाई सामने आए, न्याय हो\n' +
+      '• Antagonist को गलती का अहसास हो\n' +
+      '• NARRATOR से powerful नैतिक सीख\n' +
+      '• सभी किरदारों का closure\n\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      'STEP 3 — Script लिखो (पूरी, शुरू से अंत तक, बिना रुके)\n' +
+      '─────────────────────────────────────────────────────────\n' +
+      'हर scene का format:\n\n' +
+      'SCENE [N] – [जगह] – [सुबह/दोपहर/शाम/रात]\n' +
+      '([2-3 lines: माहौल, कौन है, क्या हो रहा है])\n\n' +
+      '[किरदार नाम]: ([भाव — रोते हुए / गुस्से से / डरते हुए / हैरान होकर])\n' +
+      '[dialogue]\n\n' +
+      '[किरदार नाम]:\n' +
+      '[dialogue]\n\n' +
+      'NARRATOR:\n' +
+      '[कहानी आगे बढ़ाओ या scene का सार — 2-3 lines]\n\n' +
+      '---\n\n' +
+      'RULES:\n' +
+      '• हर scene में कम से कम 6-8 dialogue exchanges हों\n' +
+      '• Simple बोलचाल Hindi — "अरे भैया", "हे भगवान", "राम राम", "बाप रे", "हाय राम"\n' +
+      '• Formal Hindi बिल्कुल नहीं — जैसे असली गांव के लोग बोलते हैं\n' +
+      '• Emotional scenes में छोटे-छोटे sentences — रोते हुए कोई पूरे वाक्य नहीं बोलता\n' +
+      '• EPISODE TITLE से शुरू करो, NARRATOR की सीख पर खत्म करो\n' +
+      '• Script बीच में मत तोड़ो — एक बार में पूरी लिखो';
+  };
+
+  var allIdeas = [];
+  CATEGORIES.forEach(function (cat) {
+    cat.ideas.forEach(function (idea) {
+      allIdeas.push({ category: cat.name, emoji: cat.emoji, idea: idea });
+    });
+  });
+
+  var activeCat = 'all';
+  var activeDur = 'all';
+  var searchQuery = '';
+
+  function getFiltered() {
+    return allIdeas.filter(function (item) {
+      if (activeCat !== 'all' && item.category !== activeCat) return false;
+      if (searchQuery && item.idea.toLowerCase().indexOf(searchQuery.toLowerCase()) === -1 &&
+          item.category.toLowerCase().indexOf(searchQuery.toLowerCase()) === -1) return false;
+      return true;
+    });
+  }
+
+  function countForItem() {
+    if (activeDur === 'all') return 3;
+    return 1;
+  }
+
+  function render() {
+    var filtered = getFiltered();
+    var grid = document.getElementById('grid');
+    var noResults = document.getElementById('no-results');
+    var count = document.getElementById('count');
+    var totalPrompts = filtered.length * (activeDur === 'all' ? 3 : 1);
+
+    count.textContent = totalPrompts;
+    document.getElementById('results-info').innerHTML =
+      '<span id="count">' + totalPrompts + '</span> prompts दिख रहे हैं' +
+      (filtered.length !== allIdeas.length ? ' (<span style="color:var(--muted)">' + filtered.length + ' ideas</span>)' : '');
+
+    if (!filtered.length) {
+      grid.innerHTML = '';
+      noResults.style.display = 'block';
+      return;
+    }
+    noResults.style.display = 'none';
+
+    var html = '';
+    filtered.forEach(function (item) {
+      var durs = activeDur === 'all' ? DURATIONS : [activeDur];
+      var btns = durs.map(function (d) {
+        var label = d === '15-20 मिनट' ? '📋 15–20 min' :
+                    d === '20-25 मिनट' ? '📋 20–25 min' : '📋 25–30 min';
+        return '<button class="copy-dur-btn" data-cat="' + encodeURIComponent(item.category) +
+          '" data-idea="' + encodeURIComponent(item.idea) +
+          '" data-dur="' + encodeURIComponent(d) + '" type="button">' + label + '</button>';
+      }).join('');
+
+      html +=
+        '<div class="prompt-card">' +
+          '<div class="card-meta">' +
+            '<span style="font-size:1.25rem">' + item.emoji + '</span>' +
+            '<span class="cat-badge">' + item.category + '</span>' +
+          '</div>' +
+          '<div class="idea-text">' + escHtml(item.idea) + '</div>' +
+          '<div class="copy-row">' + btns + '</div>' +
+        '</div>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function copyPrompt(cat, idea, dur) {
+    var text = PROMPT_TEMPLATE(cat, idea, dur);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  document.getElementById('grid').addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-dur-btn');
+    if (!btn) return;
+    var cat = decodeURIComponent(btn.getAttribute('data-cat'));
+    var idea = decodeURIComponent(btn.getAttribute('data-idea'));
+    var dur = decodeURIComponent(btn.getAttribute('data-dur'));
+    var prev = btn.textContent;
+    copyPrompt(cat, idea, dur).then(function () {
+      btn.textContent = '✅ Copied!';
+      btn.classList.add('copied');
+      setTimeout(function () { btn.textContent = prev; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', function () {
+    searchQuery = this.value;
+    render();
+  });
+
+  var catFilters = document.getElementById('cat-filters');
+  CATEGORIES.forEach(function (cat) {
+    var btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.setAttribute('data-cat', cat.name);
+    btn.type = 'button';
+    btn.textContent = cat.emoji + ' ' + cat.name;
+    catFilters.appendChild(btn);
+  });
+
+  catFilters.addEventListener('click', function (e) {
+    var btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    activeCat = btn.getAttribute('data-cat');
+    catFilters.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    render();
+  });
+
+  document.getElementById('dur-filters').addEventListener('click', function (e) {
+    var btn = e.target.closest('.dur-btn');
+    if (!btn) return;
+    activeDur = btn.getAttribute('data-dur');
+    document.getElementById('dur-filters').querySelectorAll('.dur-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

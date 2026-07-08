@@ -222,6 +222,9 @@
     <span class="emoji-big">🎬</span>
     <h1>Niraj's Hindi Cartoon Script Generator</h1>
     <p>Category चुनो → Idea चुनो → Script तैयार 🇮🇳</p>
+    <div style="margin-top:10px">
+      <a href="/prompts.html" style="display:inline-block;background:rgba(196,181,253,.1);border:1px solid rgba(196,181,253,.35);color:#c4b5fd;border-radius:20px;padding:5px 18px;font-size:.82rem;font-weight:700;text-decoration:none;transition:all .2s" onmouseover="this.style.background='rgba(196,181,253,.2)'" onmouseout="this.style.background='rgba(196,181,253,.1)'">📚 528 Ready Prompts →</a>
+    </div>
     <div class="personal-note">Specially made for Niraj ❤️</div>
   </header>
 
@@ -679,39 +682,77 @@
       '<div class="loader"><div class="dots"><span></span><span></span><span></span></div> ' +
       selDuration + ' की script तैयार हो रही है… 🙏</div>';
 
-    var scenesHint = '18-22';
-    if (selDuration === '20-25 मिनट') scenesHint = '22-28';
-    if (selDuration === '25-30 मिनट') scenesHint = '28-35';
+    var act1Scenes, act2Scenes, act3Scenes, wordCount;
+    if (selDuration === '15-20 मिनट') {
+      act1Scenes = '4-5'; act2Scenes = '8-10'; act3Scenes = '4-5'; wordCount = '2000-2500';
+    } else if (selDuration === '25-30 मिनट') {
+      act1Scenes = '7-8'; act2Scenes = '13-16'; act3Scenes = '7-9'; wordCount = '3500-4500';
+    } else {
+      act1Scenes = '5-7'; act2Scenes = '10-12'; act3Scenes = '5-7'; wordCount = '2800-3500';
+    }
 
     var uniquenessToken =
       'UNIQ-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
 
     var prompt =
-      'तुम एक professional Hindi animated cartoon scriptwriter हो।\n\n' +
-      'Category: ' + selCat + '\n' +
-      'Idea: ' + selIdea + '\n' +
-      'Video Duration: ' + selDuration + '\n\n' +
-      'इस idea से एक complete Hindi cartoon script बनाओ जो ' + selDuration + ' की video के लिए हो।\n\n' +
-      'खुद यह सब करो:\n' +
-      '✅ एक अच्छा title सोचो\n' +
-      '✅ 4-6 किरदार बनाओ — गांव के नाम (रामकली, सुखिया, धनिया, मोहन, हरिया, चम्पा, बिरजू)\n' +
-      '✅ किरदारों का स्वभाव तय करो\n' +
-      '✅ कहानी को ' + scenesHint + ' scenes में बांटो\n' +
-      '✅ हर scene में भरपूर dialogue लिखो — कम से कम 5-6 lines\n' +
-      '✅ बीच में एक भावुक, रुला देने वाला scene जरूर हो\n' +
-      '✅ अंत में न्याय, चमत्कार या सच्चाई की जीत हो\n' +
-      '✅ NARRATOR से नैतिक सीख दो\n\n' +
-      'FORMAT:\n\n' +
-      'EPISODE TITLE: (title)\n\n' +
-      'SCENE 1 – (जगह) – (समय)\n' +
-      '(माहौल describe करो)\n\n' +
-      'किरदार का नाम:\n(dialogue)\n\n' +
-      'किरदार का नाम: (रोते हुए / गुस्से से)\n(dialogue)\n\n' +
-      'NARRATOR:\n(सीख या कहानी आगे बढ़ाना)\n\n' +
-      '---\n' +
-      'भाषा: सरल बोलचाल हिंदी — "अरे भैया", "हे भगवान", "राम राम", "बाप रे"\n' +
-      'Script ' + selDuration + ' के लिए पूरी लिखो — बीच में बिल्कुल मत रोको।\n' +
-      'हर बार पूरी तरह नई और अलग script लिखो; पहले जैसी lines repeat मत करो।\n' +
+      'तुम एक professional Hindi YouTube cartoon scriptwriter हो जो भावुक, नैतिक और viral Hindi cartoon episodes लिखते हो।\n\n' +
+
+      '═══════════════════════════════════════\n' +
+      'EPISODE BRIEF\n' +
+      '═══════════════════════════════════════\n' +
+      'Category  : ' + selCat + '\n' +
+      'Core Idea : ' + selIdea + '\n' +
+      'Duration  : ' + selDuration + ' (लगभग ' + wordCount + ' शब्दों का dialogue)\n\n' +
+
+      '═══════════════════════════════════════\n' +
+      'STEP 1 — पहले किरदार define करो\n' +
+      '═══════════════════════════════════════\n' +
+      '4-5 किरदार बनाओ। Script शुरू करने से पहले हर किरदार के लिए यह लिखो:\n' +
+      'नाम: (गांव का नाम — रामकली, सुखिया, धनिया, मोहन, हरिया, चम्पा, बिरजू, कलावती, गोपी)\n' +
+      'Role: (माँ / बेटा / सास / पड़ोसी / सेठ / बेटी / आदि)\n' +
+      'स्वभाव: (1 line में — दयालु, कठोर, लालची, भोला, आदि)\n' +
+      'बोलने का तरीका: (धीरे और प्यार से / चिल्लाकर / व्यंग्य से / रोते हुए बोलता है)\n\n' +
+      'एक किरदार protagonist (अच्छा/पीड़ित), एक antagonist (गलत सोच/बुरा), बाकी supporting।\n' +
+      'हर किरदार की Hindi अलग लगनी चाहिए — protagonist और antagonist की आवाज़ अलग हो।\n\n' +
+
+      '═══════════════════════════════════════\n' +
+      'STEP 2 — 3-Act Story Structure\n' +
+      '═══════════════════════════════════════\n' +
+      'ACT 1 – Setup (' + act1Scenes + ' scenes)\n' +
+      '• SCENE 1 एक HOOK से शुरू करो — कोई ऐसी बात या situation जो viewer को पहले 30 seconds में रोक दे\n' +
+      '• किरदार introduce करो, उनकी दुनिया दिखाओ\n' +
+      '• Problem या conflict का बीज बोओ\n\n' +
+      'ACT 2 – Conflict (' + act2Scenes + ' scenes)\n' +
+      '• गलतफहमी, लालच, अन्याय या बुराई धीरे-धीरे बढ़े\n' +
+      '• बीच में एक EMOTIONAL PEAK scene — protagonist का सबसे दर्दनाक moment, रुला देने वाला\n' +
+      '• हर scene के आखिर में एक छोटा tension या सवाल छोड़ो जो viewer को अगले scene तक बांधे\n\n' +
+      'ACT 3 – Resolution (' + act3Scenes + ' scenes)\n' +
+      '• सच्चाई सामने आए, न्याय हो या चमत्कार हो\n' +
+      '• Antagonist को अपनी गलती का अहसास हो\n' +
+      '• NARRATOR से एक powerful नैतिक सीख\n' +
+      '• अंतिम scene में सभी किरदारों का closure\n\n' +
+
+      '═══════════════════════════════════════\n' +
+      'STEP 3 — पूरी Script लिखो (बिना रुके)\n' +
+      '═══════════════════════════════════════\n' +
+      'हर scene के लिए यह format follow करो:\n\n' +
+      'SCENE [N] – [जगह] – [दिन/रात/सुबह/शाम]\n' +
+      '([2-3 lines में माहौल: कौन है, क्या हो रहा है, किस mood में है])\n\n' +
+      '[किरदार नाम]: ([भाव — रोते हुए / गुस्से से / धीरे से / हैरान होकर / डरते हुए])\n' +
+      '[dialogue]\n\n' +
+      '[किरदार नाम]:\n' +
+      '[dialogue]\n\n' +
+      'NARRATOR:\n' +
+      '[कहानी को आगे बढ़ाओ या scene का सार बताओ — 2-3 lines]\n\n' +
+      '---\n\n' +
+
+      'RULES — इन्हें जरूर follow करो:\n' +
+      '• हर scene में कम से कम 6-8 dialogue exchanges हों\n' +
+      '• Language: simple बोलचाल Hindi — "अरे भैया", "हे भगवान", "राम राम", "बाप रे", "अरे बाप", "हाय राम"\n' +
+      '• Formal या literary Hindi मत लिखो — जैसे असली गांव के लोग बोलते हैं\n' +
+      '• Emotional scenes में छोटे-छोटे sentences — रोते हुए पूरे वाक्य नहीं बोलते\n' +
+      '• Script शुरू से अंत तक एक साथ लिखो — बीच में summary या notes मत डालो\n' +
+      '• EPISODE TITLE से शुरू करो, NARRATOR की सीख पर खत्म करो\n' +
       'Variation seed: ' + uniquenessToken;
 
     requestUniqueScript(prompt, 0)
